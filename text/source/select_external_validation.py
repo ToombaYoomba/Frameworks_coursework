@@ -1,12 +1,3 @@
-"""Выбрать независимые реальные отзывы вне исходных 6500.
-
-Положить скрипт в корень проекта рядом с run_text_pipeline.py и запустить:
-    ./.venv/Scripts/python.exe select_external_validation.py
-
-Вход: data/base_filtered.parquet, data/final_real_6500.csv.
-Если уже существует output/final_text_6500/synthetic_candidates.csv, его
-тексты также исключаются при проверке точных совпадений.
-"""
 
 import math
 import os
@@ -17,13 +8,13 @@ import pandas as pd
 
 
 ROOT = Path(__file__).resolve().parent
-BASE = ROOT / "data" / "base_filtered.parquet"
-SELECTED = ROOT / "data" / "final_real_6500.csv"
-SYNTHETIC = ROOT / "output" / "final_text_6500" / "synthetic_candidates.csv"
-VALIDATION_SIZE = 1300  # Можно изменить до первого запуска.
+BASE = ROOT / "base_filtered.parquet"
+SELECTED = ROOT / "final_real_6500.csv"
+SYNTHETIC = ROOT.parent / "synth_gen" / "final_text_6500" / "synthetic_candidates.csv"
+VALIDATION_SIZE = 1300
 SEED = 43
-OUTPUT = ROOT / "data" / f"external_validation_{VALIDATION_SIZE}.csv"
-REPORT = ROOT / "output" / f"external_validation_{VALIDATION_SIZE}_report.csv"
+OUTPUT = ROOT / f"external_validation_{VALIDATION_SIZE}.csv"
+REPORT = ROOT.parent / "models" / f"external_validation_{VALIDATION_SIZE}_report.csv"
 
 REQUIRED = {"source_id", "text", "rubrics", "rating"}
 RATINGS = {1, 2, 3, 4, 5}
@@ -57,7 +48,6 @@ def load_real(path, parquet=False):
 
 
 def quotas(selected_counts, capacities, size, seed):
-    """Квоты по распределению выбранных 6500 с переносом дефицита редких пар."""
     usable = sum(capacities.get(key, 0) for key in selected_counts)
     if usable < size:
         raise ValueError(

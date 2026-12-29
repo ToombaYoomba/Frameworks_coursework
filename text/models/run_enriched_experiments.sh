@@ -1,20 +1,20 @@
 #!/usr/bin/env bash
-# Запуск пяти экспериментов последовательно из Git Bash.
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")"
 
-PYTHON="./.venv/Scripts/python.exe"
+PROJECT_ROOT="$(cd ../.. && pwd)"
+PYTHON="$PROJECT_ROOT/.venv/Scripts/python.exe"
 if [[ ! -f "$PYTHON" ]]; then
   echo "Не найден $PYTHON; запускайте из проекта с настроенным .venv" >&2
   exit 1
 fi
 
 for path in \
-  data/final_real_6500.csv \
-  data/external_validation_1300.csv \
-  text/reviews_natural.csv \
-  output/final_text_6500/synthetic_balanced_500.csv \
-  output/final_text_6500/synthetic_candidates.csv \
+  ../source/final_real_6500.csv \
+  ../source/external_validation_1300.csv \
+  ../manual_work/reviews_natural.csv \
+  ../synth_gen/final_text_6500/synthetic_balanced_500.csv \
+  ../synth_gen/final_text_6500/synthetic_candidates.csv \
   train_baseline_text.py \
   train_enriched_common.py; do
   if [[ ! -f "$path" ]]; then
@@ -34,11 +34,11 @@ for script in \
   "$PYTHON" "$script"
 done
 
-if [[ -f output/baseline_text_6500/run_manifest.json ]]; then
+if [[ -f baseline_text_6500/run_manifest.json ]]; then
   "$PYTHON" train_enriched_common.py --summarize
 else
   echo "Для общей таблицы шести вариантов сначала запустите train_baseline_text.py"
 fi
 
 echo
-echo "Готово: результаты пяти вариантов в output/experiments_text_6500/"
+echo "Готово: результаты пяти вариантов в text/models/experiments_text_6500/"

@@ -17,16 +17,16 @@ import pandas as pd
 
 
 ROOT = Path(__file__).resolve().parent
-INPUT = ROOT / "data" / "base_filtered.parquet"
+INPUT = ROOT.parent / "source" / "base_filtered.parquet"
 TARGET_SIZE = 6500
 SEED = 42
-OUTPUT = ROOT / "data" / f"final_real_{TARGET_SIZE}.csv"
-REPORT = ROOT / "output" / f"final_real_{TARGET_SIZE}_report.csv"
-WORK = ROOT / "output" / f"final_text_{TARGET_SIZE}"
+OUTPUT = ROOT.parent / "source" / f"final_real_{TARGET_SIZE}.csv"
+REPORT = ROOT.parent / "models" / f"final_real_{TARGET_SIZE}_report.csv"
+WORK = ROOT / f"final_text_{TARGET_SIZE}"
 EVAL_SHARE = 0.20
 BATCH_SIZE = 8
 CHECKPOINT_SIZE = 40
-GENERATION_VARIANTS = 6           # До шести попыток на отзыв выбранной выборки.
+GENERATION_VARIANTS = 6
 EXAMPLES_PER_PROMPT = 2
 
 TRANSLATE_RU_EN = "Helsinki-NLP/opus-mt-ru-en"
@@ -34,7 +34,6 @@ TRANSLATE_EN_RU = "Helsinki-NLP/opus-mt-en-ru"
 PARAPHRASE_MODEL = "cointegrated/rut5-base-paraphraser"
 GENERATIVE_MODEL = "Qwen/Qwen2.5-3B-Instruct"
 
-# По длине текста, в символах. Доли коротких и длинных ограничены сверху.
 MIN_LENGTH = 10
 SHORT_END = 79
 NORMAL_END = 500
@@ -74,8 +73,6 @@ def load_reviews(path):
     if unexpected:
         raise ValueError(f"Неожиданные рубрики: {unexpected}")
 
-    # Убираем одинаковые тексты даже при разных source_id, чтобы не повторять отзыв.
-    # Порядок при выборе одного из дублей фиксируется SEED.
     data = data.sample(frac=1, random_state=SEED)
     normalized = data["text"].str.casefold().str.replace(r"\s+", " ", regex=True)
     data = data.loc[~normalized.duplicated()].copy()
@@ -90,7 +87,6 @@ def load_reviews(path):
 
 
 def equal_quotas(capacities, target, seed):
-    """Выравнивание пар с перераспределением дефицита редких пар."""
     if sum(capacities.values()) < target:
         raise ValueError(
             f"Не хватает отзывов с заданной длиной и долями: "
@@ -117,15 +113,12 @@ def pick_group(group, quota, short_limit, long_limit, rng):
         length: group.loc[group["_length_group"].eq(length)]
         for length in ("short", "normal", "long")
     }
-    # Сначала берём небольшую долю коротких и длинных, затем обычные тексты.
     numbers = {
         "short": min(len(pools["short"]), short_limit, math.ceil(quota * SHORT_MAX_SHARE)),
         "long": min(len(pools["long"]), long_limit, math.ceil(quota * LONG_MAX_SHARE)),
     }
     numbers["normal"] = min(len(pools["normal"]), quota - numbers["short"] - numbers["long"])
 
-    # Если обычных текстов в редкой паре мало, пополняем её в пределах общих
-    # ограничений по количеству коротких и длинных отзывов на пару.
     missing = quota - sum(numbers.values())
     for length, limit in (("normal", len(pools["normal"])),
                           ("long", long_limit), ("short", short_limit)):
@@ -277,7 +270,7 @@ def prepare_real():
 
 def settings_guard():
     settings = {
-        "pipeline_version": 4,  # Генерация по дефицитам пар с контекстом из всех 6500.
+        "pipeline_version": 4,
         "base_sha256": sha256_file(INPUT),
         "selected_sha256": sha256_file(OUTPUT),
         "train_sha256": sha256_file(WORK / "real_train.csv"),
@@ -295,7 +288,20 @@ def settings_guard():
         previous = json.loads(path.read_text(encoding="utf-8"))
         old_version = previous.pop("pipeline_version", None)
         if old_version == 3:
-            previous.pop("reserve_share", None)  # Неиспользуемый параметр прежней версии.
+            previous.pop("reserve_share", None)
+        for key, csv_path in (
+            ("selected_sha256", OUTPUT),
+            ("train_sha256", WORK / "real_train.csv"),
+            ("eval_sha256", WORK / "real_eval.csv"),
+        ):
+            if previous.get(key) != settings[key]:
+                normalized = csv_path.read_bytes().replace(b"\r\n", b"\n")
+                hashes = {
+                    hashlib.sha256(normalized).hexdigest(),
+                    hashlib.sha256(normalized.replace(b"\n", b"\r\n")).hexdigest(),
+                }
+                if previous.get(key) in hashes:
+                    previous[key] = settings[key]
         compatible = previous == {key: value for key, value in settings.items()
                                   if key != "pipeline_version"}
         if compatible and old_version == 3 and not list(WORK.glob("generation_*.csv")):
@@ -483,7 +489,6 @@ def load_generator(stage):
 
 
 def write_remaining(stage, pool, accepted):
-    """Источники без выбранной синтетики переходят в следующий метод."""
     path = WORK / f"remaining_after_{stage}.csv"
     remaining = pool.loc[~pool["source_id"].isin(accepted["source_id"])].copy()
     if path.exists():
@@ -516,7 +521,6 @@ def run_stage(stage, pool, goal, seen, examples_by_pair=None, pair_targets=None)
                 raise RuntimeError(f"Неполный этап без последних checkpoint: {final}")
         if saved["synthetic_text"].map(normalized).isin(seen).any():
             raise RuntimeError(f"Найдены дубликаты в готовом этапе: {final}")
-        # Результаты ранней версии могли содержать служебную колонку.
         if "review_status" in saved.columns:
             saved = saved.drop(columns="review_status")
             atomic_csv(saved, final)
@@ -602,7 +606,6 @@ def run_stage(stage, pool, goal, seen, examples_by_pair=None, pair_targets=None)
                   f"кандидатов {candidates}/{goal}", flush=True)
     finally:
         if generator is not None:
-            # Удаляем все ссылки перед загрузкой следующей модели.
             generator = None
             gc.collect()
             if torch.cuda.is_available():
@@ -626,7 +629,7 @@ def main():
     if output.exists():
         previous = read_csv(output)
         if len(previous) != TARGET_SIZE or "review_status" in previous.columns:
-            output.unlink()  # Итог старой версии пересоберётся из готовых этапов.
+            output.unlink()
     print(f"Реальных: {len(selected)}; обучение: {len(train)}; оценка: {len(evaluation)}", flush=True)
     seen = {normalized(text) for text in base["text"]}
     del base

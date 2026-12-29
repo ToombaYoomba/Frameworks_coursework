@@ -1,11 +1,3 @@
-"""Выбрать 500 синтетических отзывов: по 20 для каждой пары рубрика × рейтинг.
-
-Положить в корень проекта рядом с run_text_pipeline.py и запустить из Git Bash:
-    ./.venv/Scripts/python.exe select_synthetic_500.py
-
-Скрипт выбирает кандидатов детерминированно. Он не оценивает смысл отзыва:
-получившуюся выборку нужно отдельно проверить вручную перед обучением.
-"""
 
 import os
 import re
@@ -16,9 +8,9 @@ import pandas as pd
 
 
 ROOT = Path(__file__).resolve().parent
-INPUT = ROOT / "output" / "final_text_6500" / "synthetic_candidates.csv"
-OUTPUT = ROOT / "output" / "final_text_6500" / "synthetic_balanced_500.csv"
-REPORT = ROOT / "output" / "final_text_6500" / "synthetic_balanced_500_report.csv"
+INPUT = ROOT / "final_text_6500" / "synthetic_candidates.csv"
+OUTPUT = ROOT / "final_text_6500" / "synthetic_balanced_500.csv"
+REPORT = ROOT / "final_text_6500" / "synthetic_balanced_500_report.csv"
 SEED = 42
 PER_PAIR = 20
 RUBRICS = [

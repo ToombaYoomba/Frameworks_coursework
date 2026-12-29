@@ -1,9 +1,3 @@
-"""Общая реализация пяти вариантов обогащения текстового датасета.
-
-Пять отдельных файлов train_*.py задают состав данных и вызывают main().
-Требуется обновлённый train_baseline_text.py в той же папке: из него берутся
-точно такие же TF-IDF, SGDClassifier, метрики, графики и правила эпох.
-"""
 
 import argparse
 import hashlib
@@ -20,12 +14,12 @@ import train_baseline_text as base
 
 
 ROOT = Path(__file__).resolve().parent
-REAL = ROOT / "data" / "final_real_6500.csv"
-EXTERNAL = ROOT / "data" / "external_validation_1300.csv"
-MANUAL = ROOT / "text" / "reviews_natural.csv"
-SMALL_SYNTHETIC = ROOT / "output" / "final_text_6500" / "synthetic_balanced_500.csv"
-FULL_SYNTHETIC = ROOT / "output" / "final_text_6500" / "synthetic_candidates.csv"
-OUTPUT_ROOT = ROOT / "output" / "experiments_text_6500"
+REAL = ROOT.parent / "source" / "final_real_6500.csv"
+EXTERNAL = ROOT.parent / "source" / "external_validation_1300.csv"
+MANUAL = ROOT.parent / "manual_work" / "reviews_natural.csv"
+SMALL_SYNTHETIC = ROOT.parent / "synth_gen" / "final_text_6500" / "synthetic_balanced_500.csv"
+FULL_SYNTHETIC = ROOT.parent / "synth_gen" / "final_text_6500" / "synthetic_candidates.csv"
+OUTPUT_ROOT = ROOT / "experiments_text_6500"
 
 VARIANTS = {
     "manual": (True, None, 500),
@@ -343,7 +337,7 @@ def main(variant):
 
 
 def summarize_all():
-    paths = {"baseline": ROOT / "output" / "baseline_text_6500"}
+    paths = {"baseline": ROOT / "baseline_text_6500"}
     paths.update({name: OUTPUT_ROOT / name for name in VARIANTS})
     tables = {"external_metrics": [], "joint_metrics": [], "fold_summary": [],
               "robustness": []}

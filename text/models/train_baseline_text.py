@@ -1,17 +1,3 @@
-"""Базовый эксперимент: 6500 реальных отзывов, без обогащения.
-
-Положить в корень Frameworks_coursework и запустить из Git Bash:
-    ./.venv/Scripts/python.exe train_baseline_text.py
-
-Нужны data/final_real_6500.csv и data/external_validation_1300.csv,
-а также pandas, numpy, scipy, scikit-learn, matplotlib, joblib.
-psutil необязателен: при наличии записывается пик памяти процесса.
-
-Оценка: пять внешних фолдов с группировкой по заведению. Внутри каждого
-обучающего фолда отдельная реальная валидация выбирает число эпох; затем
-модель заново обучается на всём обучающем фолде. После CV две модели заново
-обучаются на всех 6500 и один раз оцениваются на внешних 1300.
-"""
 
 import argparse
 import hashlib
@@ -41,7 +27,6 @@ TASKS = ("rubrics", "rating")
 
 
 class PeakMemory:
-    """Пиковый RSS процесса, если доступен psutil; иначе None."""
 
     def __init__(self):
         self.peak_mb = None
@@ -137,7 +122,6 @@ def scores(y_true, y_pred, classes):
 
 
 def fit_epochs(X, y, classes, epochs, validation=None, patience=4, fold=0):
-    """Один проход partial_fit за эпоху; val используется только для выбора эпохи."""
     model = make_classifier()
     rng = np.random.default_rng(SEED + fold * 1000)
     best_f1, best_epoch, waits = -1.0, 1, 0
@@ -171,7 +155,6 @@ def fit_epochs(X, y, classes, epochs, validation=None, patience=4, fold=0):
 
 
 def select_epochs(real, train_idx, groups, pair_labels, task, classes, max_epochs, patience, fold):
-    """Внутреннее разделение: подбор числа эпох без просмотра внешнего фолда."""
     inner = StratifiedGroupKFold(n_splits=5, shuffle=True, random_state=SEED + fold + 100)
     indices = np.asarray(train_idx)
     local_train, local_val = next(inner.split(
@@ -202,7 +185,6 @@ def fit_full(text, labels, classes, epochs, fold):
 
 
 def typo_noise(text, source_id, probability=0.05):
-    """Фиксированная слабая опечатка в части русских слов для всех экспериментов."""
     seed = int.from_bytes(hashlib.sha256(f"{SEED}|{source_id}".encode()).digest()[:8], "big")
     rng = np.random.default_rng(seed)
     import re
@@ -430,12 +412,12 @@ def run(args):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--input", type=Path, default=ROOT / "data" / "final_real_6500.csv")
+    parser = argparse.ArgumentParser(description="Обучение базовых текстовых моделей")
+    parser.add_argument("--input", type=Path, default=ROOT.parent / "source" / "final_real_6500.csv")
     parser.add_argument("--external", type=Path,
-                        default=ROOT / "data" / "external_validation_1300.csv")
+                        default=ROOT.parent / "source" / "external_validation_1300.csv")
     parser.add_argument("--output-dir", type=Path,
-                        default=ROOT / "output" / "baseline_text_6500")
+                        default=ROOT / "baseline_text_6500")
     parser.add_argument("--folds", type=int, default=5)
     parser.add_argument("--max-epochs", type=int, default=30)
     parser.add_argument("--patience", type=int, default=4)

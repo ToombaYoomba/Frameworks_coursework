@@ -25,8 +25,9 @@ def choose_rubric(value):
 
 
 def main():
-    input_path = Path("data/source_dataset.parquet")
-    output_path = Path("data/base_filtered.parquet")
+    root = Path(__file__).resolve().parent
+    input_path = root / "source_dataset.parquet"
+    output_path = root / "base_filtered.parquet"
 
     data = pd.read_parquet(input_path)
     required = {"text", "rating", "rubrics"}
