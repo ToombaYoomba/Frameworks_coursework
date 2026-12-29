@@ -1,0 +1,11 @@
+# Local Python environment
+.venv/
+
+# Python bytecode and caches
+__pycache__/
+*.py[cod]
+
+# Previous versions and intermediate materials
+archive/
+
+/text/source/source_dataset.parquet

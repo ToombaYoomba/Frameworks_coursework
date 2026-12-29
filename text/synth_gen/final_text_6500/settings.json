@@ -1,0 +1,28 @@
+{
+  "pipeline_version": 4,
+  "base_sha256": "5b120e49f50cafcba3872774a05f27df5b1c0c723a3db6c90cb36734d61ff6c5",
+  "selected_sha256": "b09269604e48c13d613e32fd82bad272c54e1ef7082bfde1460a9bae593f73aa",
+  "train_sha256": "d494310edbb26992757886aba477bdfb086696103cbb454a6a0d430efc9b831a",
+  "eval_sha256": "afee3c5cc4e929068a332bccad1f1ff571392809b4a5d36dbdc20c16399bfb54",
+  "target": 6500,
+  "seed": 42,
+  "eval_share": 0.2,
+  "lengths": [
+    10,
+    79,
+    500,
+    800
+  ],
+  "short_share": 0.08,
+  "long_share": 0.1,
+  "batch_size": 8,
+  "checkpoint_size": 40,
+  "generation_variants": 6,
+  "examples_per_prompt": 2,
+  "models": [
+    "Helsinki-NLP/opus-mt-ru-en",
+    "Helsinki-NLP/opus-mt-en-ru",
+    "cointegrated/rut5-base-paraphraser",
+    "Qwen/Qwen2.5-3B-Instruct"
+  ]
+}

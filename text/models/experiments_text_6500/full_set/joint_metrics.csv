@@ -1,0 +1,4 @@
+﻿dataset,n_reviews,both_correct,both_correct_share,label_accuracy,hamming_loss,only_rubric_correct,only_rating_correct,neither_correct,variant
+out_of_fold,6500,3690,0.5676923076923077,0.7689230769230769,0.23107692307692307,2329,287,194,full_set
+external,1300,785,0.6038461538461538,0.7888461538461539,0.21115384615384616,412,69,34,full_set
+external_typos,1300,783,0.6023076923076923,0.7884615384615384,0.21153846153846154,414,70,33,full_set

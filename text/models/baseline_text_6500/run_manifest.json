@@ -1,0 +1,13 @@
+{
+  "model": "TF-IDF (word 1-2 grams) + SGDClassifier(loss=log_loss)",
+  "seed": 42,
+  "n_folds": 5,
+  "max_epochs": 30,
+  "patience": 4,
+  "epoch_selection": "inner real validation macro-F1, refit outer train; median for final",
+  "input_sha256": "b09269604e48c13d613e32fd82bad272c54e1ef7082bfde1460a9bae593f73aa",
+  "external_sha256": "b8db6dd9ba19cc198c41330505813b26745cbd61f2fa2240c2fbe4167c0a2de8",
+  "sklearn_version": "1.9.1",
+  "external_business_overlap_not_checked": true,
+  "synthetic_data_used": false
+}

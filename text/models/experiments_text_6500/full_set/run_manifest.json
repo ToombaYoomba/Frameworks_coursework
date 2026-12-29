@@ -1,0 +1,20 @@
+{
+  "variant": "full_set",
+  "model": "TF-IDF (word 1-2 grams) + SGDClassifier(loss=log_loss)",
+  "seed": 42,
+  "n_folds": 5,
+  "max_epochs": 30,
+  "patience": 4,
+  "epoch_selection": "inner real validation macro-F1; median best epoch for final model",
+  "original_count": 6500,
+  "manual_count": 500,
+  "synthetic_count": 6500,
+  "input_sha256": "b09269604e48c13d613e32fd82bad272c54e1ef7082bfde1460a9bae593f73aa",
+  "external_sha256": "b8db6dd9ba19cc198c41330505813b26745cbd61f2fa2240c2fbe4167c0a2de8",
+  "manual_sha256": "4255a23dee344040b250fa810df8d883a747981157694fd57d71c4eabf37b6c5",
+  "synthetic_sha256": "40710f58a84137add58d5352cfda9d5b9e73f888e50fadce546496f977536c2f",
+  "synthetic_fold_leakage_possible": true,
+  "manual_business_overlap_with_cv": true,
+  "manual_labels": "rating and rubrics columns from reviews_natural.csv, not adjudicated",
+  "sklearn_version": "1.9.1"
+}
