@@ -1,0 +1,2 @@
+fold,variant,seconds,epoch,time,train/box_loss,train/cls_loss,train/l1_loss,metrics/precision(B),metrics/recall(B),metrics/mAP50(B),metrics/mAP50-95(B),val/box_loss,val/cls_loss,val/l1_loss,lr/pg0,lr/pg1,lr/pg2
+1,4,369.4,20,354.018,0.63186,0.38429,0.01007,0.9242,0.9054,0.95271,0.66556,1.13168,0.7381,0.01936,5.95e-05,5.95e-05,5.95e-05

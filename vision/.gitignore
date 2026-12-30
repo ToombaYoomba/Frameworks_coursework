@@ -1,0 +1,12 @@
+/work/
+/runs/
+__pycache__/
+/u2netp.onnx
+/series_logs/
+/defense/
+/*.tex
+/results/*.pdf
+/results/neural_table.tex
+/results/neural_*.jpg
+!/results/neural_sample.jpg
+/results/scibox/*.png

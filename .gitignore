@@ -9,3 +9,20 @@ __pycache__/
 archive/
 
 /text/source/source_dataset.parquet
+
+# Local data, model weights and environments
+/turbo/
+.env
+.env.*
+*.pt
+*.onnx
+*.safetensors
+*.zip
+*.log
+.DS_Store
+.idea/
+.vscode/
+
+# Local report and preparation materials
+/joint/
+/COURSEWORK.md

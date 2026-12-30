@@ -1,0 +1,13 @@
+<View>
+  <Text name="place" value="$name_ru"/>
+  <Text name="review" value="$text"/>
+  <Header value="Рейтинг"/>
+  <Choices name="rating" toName="review" choice="single">
+    <Choice value="1"/><Choice value="2"/><Choice value="3"/><Choice value="4"/><Choice value="5"/>
+  </Choices>
+  <Header value="Рубрика"/>
+  <Choices name="rubric" toName="review" choice="single">
+    <Choice value="Пункт выдачи"/><Choice value="Аптека"/><Choice value="Гостиница"/>
+    <Choice value="Музей"/><Choice value="Автосервис, автотехцентр"/>
+  </Choices>
+</View>

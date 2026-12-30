@@ -1,0 +1,8 @@
+<View>
+  <Image name="image" value="$image"/>
+  <RectangleLabels name="label" toName="image">
+    <Label value="AluCan" background="#e67e22"/>
+    <Label value="Glass" background="#16a085"/>
+    <Label value="PET" background="#2980b9"/>
+  </RectangleLabels>
+</View>
